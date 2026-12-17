@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포르쉐 페이지 jsDelivr 퍼지</title>
+<style>
+ body{font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#1f2937;line-height:1.55}
+ h1{font-size:20px;margin:0 0 6px} p{margin:6px 0} button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;background:#0F3D2E;color:#fff;cursor:pointer}
+ table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px} td,th{border:1px solid #e5e7eb;padding:6px 8px;text-align:left} td.ok{color:#15803d} td.ng{color:#b91c1c}
+ code{font-size:12px;background:#f3f4f6;padding:1px 4px;border-radius:4px}
+</style></head><body>
+<h1>포르쉐 정비제원 페이지 — jsDelivr 캐시 비우기(퍼지)</h1>
+<p>GitHub <code>s9aauto/porsche</code> 에 push 한 뒤 이 파일을 열고 버튼을 누르면 아래 파일들의 jsDelivr 캐시를 한 번에 비웁니다.<br>
+(이 파일은 컴퓨터에서 바로 열어도 됩니다. 요청만 보내고 결과 본문은 읽지 않으므로 표의 상태는 "요청 보냄"으로만 표시됩니다 — 1~2분 뒤 페이지를 <b>Ctrl+F5</b>(강력 새로고침)로 여세요.)</p>
+<button id="go">전체 퍼지 요청 보내기</button>
+<table><thead><tr><th>파일</th><th>퍼지 주소(눌러서 직접 열어도 됨)</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table>
+<script>
+(function(){
+  var REPO='s9aauto/porsche@main';
+  var FILES=['pages/loader.js','pages/select.js','pages/select.css'];
+  ['911','boxster','cayman','panamera','cayenne','macan','taycan'].forEach(function(k){ FILES.push('pages/'+k+'.js'); FILES.push('pages/'+k+'.css'); });
+  var tb=document.getElementById('tb');
+  var rows=FILES.map(function(f){
+    var u='https://purge.jsdelivr.net/gh/'+REPO+'/'+f;
+    var tr=document.createElement('tr'); tr.innerHTML='<td>'+f+'</td><td><a href="'+u+'" target="_blank" rel="noopener">'+u+'</a></td><td>-</td>';
+    tb.appendChild(tr); return {u:u, td:tr.lastChild};
+  });
+  document.getElementById('go').onclick=function(){
+    rows.forEach(function(r){
+      r.td.textContent='보내는 중…';
+      fetch(r.u,{mode:'no-cors',cache:'no-store'}).then(function(){ r.td.textContent='요청 보냄'; r.td.className='ok'; })
+        .catch(function(e){ r.td.textContent='실패 — 주소를 직접 열어 주세요'; r.td.className='ng'; });
+    });
+  };
+})();
+</script>
+</body></html>
