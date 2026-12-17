@@ -68,9 +68,19 @@ def split(html_path, out_dir):
                "  if(!root){ root=document.createElement('section'); root.id=ID; var cs=document.currentScript; (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(root, cs||null); }\n"
                "  root.classList.add('s9-%s-page');\n"
                "  if(!root.getAttribute('data-s9-ready')){ root.innerHTML=%s; root.setAttribute('data-s9-ready','1'); }\n"
-               "  window.__s9Token=function(){ return (root.getAttribute('data-token')||window.S9_MEMBER_TOKEN||'').trim(); };\n"
-               "  if(!window.__s9Token()) console.warn('[S9] 회원 토큰이 없습니다 — <section id=\"'+ID+'\" data-token=\"…\"> 에 넣어 주세요');\n"
-               '})();\n' % (json.dumps(root_id), BRAND, json.dumps(markup, ensure_ascii=False)))
+               "  // 토큰: 루트의 data-token (없으면 window.S9_MEMBER_TOKEN). 자리표시 글귀('(회원 토큰)'·'여기에_토큰값_입력'·공백·괄호·한글이 든 값)는 토큰으로 보지 않는다 (2026-12-17)\n"
+               "  var rawTok=(root.getAttribute('data-token')||window.S9_MEMBER_TOKEN||'').trim();\n"
+               "  var badTok=!rawTok || /[\\s()\"'<>]/.test(rawTok) || /[^\\x21-\\x7e]/.test(rawTok) || /^여기에/.test(rawTok) || rawTok.length<12;\n"
+               "  window.__s9Token=function(){ return badTok ? '' : rawTok; };\n"
+               "  if(badTok){\n"
+               "    var WID=(root.hasAttribute('data-series')||root.hasAttribute('data-series-fixed'))?'s9-%s-page':ID;   // 로더로 열렸으면 위젯에 적힌 id 는 공용 루트 id\n"
+               "    console.warn('[S9] 회원 토큰이 설정되지 않았습니다 — <section id=\"'+WID+'\" data-token=\"…\"> 의 값을 실제 토큰으로 바꿔 주세요' + (rawTok ? ' (지금 값: '+rawTok+')' : ''));\n"
+               "    var nb=document.createElement('div'); nb.className='s9-token-notice'; nb.setAttribute('role','alert');\n"
+               "    nb.style.cssText='margin:12px 16px;padding:12px 14px;border:1px solid #f59e0b;background:#fffbeb;color:#7c2d12;border-radius:10px;font:14px/1.55 Pretendard,\"Noto Sans KR\",system-ui,sans-serif';\n"
+               "    nb.innerHTML='<b>페이지 설정 오류 — 회원 토큰이 아직 설정되지 않았습니다.</b><br>아임웹 코드 위젯의 <code>&lt;section id=\"'+WID+'\" data-token=\"…\"&gt;</code> 에서 따옴표 안의 값을 <b>괄호까지 통째로</b> 실제 회원 토큰으로 바꿔 주세요'+(rawTok?' (지금 값: <code>'+rawTok.replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];})+'</code>)':' (값이 비어 있음)')+'.';\n"
+               "    root.insertBefore(nb, root.firstChild);\n"
+               "  }\n"
+               '})();\n' % (json.dumps(root_id), BRAND, json.dumps(markup, ensure_ascii=False), BRAND))
     os.makedirs(out_dir, exist_ok=True)
     css_path = os.path.join(out_dir, key + '.css'); js_path = os.path.join(out_dir, key + '.js')
     open(css_path, 'w', encoding='utf-8', newline='\n').write('/* S9 포르쉐 정비제원 페이지 — %s (원본 %s · 분리 %s) */\n' % (key, base, today) + css + '\n')

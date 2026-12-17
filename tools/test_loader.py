@@ -67,7 +67,8 @@ def make_handler(page_html_by_path):
 
 
 def main():
-    pages = {'/porsche_select': widget(), '/cayenne_data': widget(fixed='cayenne'), '/no_token': widget(with_token=False)}
+    pages = {'/porsche_select': widget(), '/cayenne_data': widget(fixed='cayenne'), '/no_token': widget(with_token=False),
+             '/placeholder': widget(token='(S9test 토큰)'), '/placeholder2': widget(token='여기에_토큰값_입력')}
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={'width': 1150, 'height': 900})
@@ -133,8 +134,21 @@ def main():
 
         # ⑤ 토큰 없음
         warns.clear(); calls.clear(); pg.goto(SITE + '/no_token?series=911'); pg.wait_for_timeout(1500)
-        check('토큰 없으면 콘솔 경고 + 설정 오류 안내', any('회원 토큰이 없습니다' in w for w in warns) and '토큰' in pg.inner_text('#s9-porsche-911-page'), (warns[:3], pg.inner_text('#s9-porsche-911-page')[:120]))
+        check('토큰 없으면 콘솔 경고 + 설정 오류 안내', any('회원 토큰이 설정되지 않았습니다' in w for w in warns) and '토큰' in pg.inner_text('#s9-porsche-911-page'), (warns[:3], pg.inner_text('#s9-porsche-911-page')[:120]))
         check('토큰 없으면 서버에 빈 토큰으로 요청하지 않음', not calls, calls)
+
+        # ⑤-2 자리표시 토큰 (2026-12-17 실제 사례: 위젯에 "(S9test 토큰)" 을 그대로 붙임 → 예전엔 401 '접근 권한 오류')
+        for path, ph in [('/placeholder', '(S9test 토큰)'), ('/placeholder2', '여기에_토큰값_입력')]:
+            warns.clear(); calls.clear(); pg.goto(SITE + path + '?series=cayman'); pg.wait_for_timeout(1500)
+            txt = pg.inner_text('#s9-porsche-cayman-page')
+            notice = pg.query_selector('#s9-porsche-cayman-page .s9-token-notice')
+            check('자리표시 토큰 %s → 상단 안내(실제 토큰으로 바꾸라는 글 · 위젯 id s9-porsche-page · 지금 값 표시)' % ph,
+                  notice is not None and '회원 토큰이 아직 설정되지 않았습니다' in txt and 's9-porsche-page' in notice.inner_text() and ph in notice.inner_text(), txt[:200])
+            check('자리표시 토큰 %s → 서버 호출 없음(401 대신 토큰 미설정 안내)' % ph, not calls and '토큰 미설정' in txt, (calls, txt[:160]))
+        pg.goto(SITE + '/porsche_select?series=cayenne'); pg.wait_for_selector('#s9-porsche-cayenne-page #s9GenList .s9-gen-btn', timeout=20000)
+        check('정상 토큰이면 안내 상자 없음', pg.query_selector('.s9-token-notice') is None)
+        pg.goto(SITE + '/placeholder?series=cayman'); pg.wait_for_timeout(1200)
+        pg.screenshot(path=os.path.join(HERE, '..', 'dist', 'shot_placeholder.png'))
 
         # ⑥ 모바일 폭에서 선택 화면
         pg.set_viewport_size({'width': 390, 'height': 800}); pg.goto(SITE + '/porsche_select'); pg.wait_for_selector('#s9PorscheGrid .s9-card', timeout=15000)

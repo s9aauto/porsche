@@ -10,7 +10,7 @@
 (function(){
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/porsche@main/pages/';
-  var V='20261217a';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
+  var V='20261217b';   // 고칠 때마다 바꾸면 브라우저가 예전 파일을 붙잡지 않음 (?v=)
   var SERIES = [
     { key:'911',      name:'911' },
     { key:'boxster',  name:'박스터 (718)' },

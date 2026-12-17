@@ -13,7 +13,7 @@
 
 ## 권장: 한 페이지 로더 (아임웹 페이지 1개 · 주소의 ?series= 로 차종 선택)
 ```html
-<section id="s9-porsche-page" data-token="(회원 토큰)"></section>
+<section id="s9-porsche-page" data-token="여기에_토큰값_입력"></section>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/porsche@main/pages/loader.js"></script>
 ```
 - `s9a.co.kr/porsche_select?series=cayenne` → 카이엔, `?series=911` → 911 (`?s=911` · `?series=porsche_macan` · `?series=taycan_data` · `#panamera` · 세대 코드 `?series=992` 도 인식)
@@ -25,12 +25,12 @@
 ## (대안) 차종별 페이지 로더 (기존 7개 페이지 `/911_data` … 를 그대로 쓸 때)
 같은 로더에 `data-series-fixed` 만 더하면 주소와 상관없이 그 차종만 띄웁니다.
 ```html
-<section id="s9-porsche-page" data-series-fixed="911" data-token="(회원 토큰)"></section>
+<section id="s9-porsche-page" data-series-fixed="911" data-token="여기에_토큰값_입력"></section>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/porsche@main/pages/loader.js"></script>
 ```
 또는 로더 없이 번들을 직접(3줄):
 ```html
-<section id="s9-porsche-911-page" data-token="(회원 토큰)"></section>
+<section id="s9-porsche-911-page" data-token="여기에_토큰값_입력"></section>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/s9aauto/porsche@main/pages/911.css">
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/porsche@main/pages/911.js"></script>
 ```
@@ -38,7 +38,8 @@
 |---|---|---|
 | 911 · boxster · cayman · panamera · cayenne · macan · taycan | `s9-porsche-911-page` … `s9-porsche-taycan-page` | `/911_data` · `/boxster_data` · `/cayman_data` · `/panamera_data` · `/cayenne_data` · `/macan_data` · `/taycan_data` |
 
-- **회원 토큰은 저장소에 없습니다.** 루트 `<section>` 의 `data-token` 으로 넣습니다 (없으면 콘솔 경고 + "페이지 설정 오류" 안내, 서버 호출 안 함).
+- **회원 토큰은 저장소에 없습니다.** 루트 `<section>` 의 `data-token` 으로 넣습니다 — `여기에_토큰값_입력` 자리를 **통째로** 실제 토큰(기존 포르쉐 페이지 HTML 의 `S9test-…` 값)으로 바꾸세요.
+  자리표시 글귀·괄호·공백·한글이 든 값이나 빈 값은 토큰으로 보지 않고, 페이지 맨 위에 "회원 토큰이 아직 설정되지 않았습니다 (지금 값: …)" 안내를 띄우며 서버를 부르지 않습니다 (2026-12-17 — 처음 전환 때 자리표시 글귀를 그대로 붙여 "접근 권한 오류"가 난 사례 때문).
 - 루트 `<section>` 을 빼먹으면 스크립트가 제자리에 만들지만, 토큰을 넣으려면 직접 두는 쪽이 맞습니다.
 - 33,000원 이용권(회원 로그인·열기 카드 · BMW 5시리즈 베타)은 **이 저장소에 넣지 않았습니다** — 포르쉐는 일단 공개 번들만 (2026-12-17 결정).
 
